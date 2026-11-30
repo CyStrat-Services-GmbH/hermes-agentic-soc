@@ -6,7 +6,7 @@ Start with the offline demonstration to understand the output before granting ac
 
 ## Prerequisites
 
-- **Offline engine:** Python 3.11 or newer and an authorized checkout of this private repository. No third-party runtime package is required.
+- **Offline engine:** Python 3.11 or newer and a checkout of this public repository. No third-party runtime package is required.
 - **Native plugin:** Hermes `>=0.23.0`; use the Python version required by your Hermes installation, which may be newer than the standalone engine's minimum.
 - **Real scans:** A separately acquired, appropriately licensed THOR executable. The offline demonstration does not need it.
 
@@ -27,7 +27,7 @@ The bundle includes `normalized.json`, `case.json` and a German `report.md`, wit
 
 ## Install in Hermes
 
-Use an approved full commit SHA for reproducibility. Replace the shell variable below with the reviewed 40-character commit identifier; GitHub access to the private repository is required.
+Use an approved full commit SHA for reproducibility. Replace the placeholder below with the reviewed 40-character commit identifier.
 
 ```bash
 REVIEWED_COMMIT="<approved-40-character-commit-sha>"
@@ -83,14 +83,14 @@ Read the [operator guide](OPERATOR-GUIDE.md) for `thor_path`, `scan_roots`, time
 
 The inspected Hermes host's `--no-credentials` profile option is not a guarantee of credential isolation. Use an independently isolated Hermes root or OS runtime where strict account separation is required.
 
+Updating the plugin does not overwrite existing profiles or refresh their copied skills. If you have an older L2 installation, follow the [L2 migration guide](MIGRATION-L2-SPLIT.md) before handing off active cases.
+
 ## Troubleshooting
 
 | Symptom | Check |
 |---|---|
-| Private repository cannot be cloned | Confirm authorized GitHub access; do not make the repository public as a workaround |
 | Tools do not appear | Confirm the intended profile, explicit plugin enablement and a new Hermes session; run Plugin Doctor |
 | Evidence import is refused | Use an absolute supported JSON/NDJSON file beneath an approved root; check symlinks, size and credential-file restrictions |
 | THOR is unavailable | Configure the separately obtained executable; the plugin does not download it |
 | Scan execution is refused | Check approved roots and host approval; do not use direct Python calls to bypass controls |
-| Research planning is refused | Preview is off by default; opt-in does not remove scope requirements or confer legal authorization |
 | Dependency preparation warns during validation | Read the disclosed upstream preparation warning in [VALIDATION.md](VALIDATION.md); do not report a clean installation from exit status alone |
