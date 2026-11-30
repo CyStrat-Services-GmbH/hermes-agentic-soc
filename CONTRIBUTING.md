@@ -2,7 +2,7 @@
 
 This project is licensed under **Apache-2.0** (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). Contributions are accepted under that licence. Do not submit private rules, customer evidence or vendor assets.
 
-By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). Security problems go to a private advisory, never to a public issue — see [SECURITY.md](SECURITY.md).
+By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). Report suspected vulnerabilities privately to [info@cystrat-services.com](mailto:info@cystrat-services.com), never in a public issue. See [SECURITY.md](SECURITY.md) for what to include.
 
 ## Development checks
 
@@ -35,9 +35,9 @@ Consequences:
 
 ## Documentation standards
 
-- **Product claims:** Distinguish implemented local functionality from planning scaffolds, gated previews and verified live integrations.
+- **Product claims:** Distinguish implemented local functions from planned features and integration scaffolds. Describe a live integration only when its operation has been verified.
 - **Navigation:** Keep the [documentation index](docs/README.md), English README and German overview aligned; preserve valid relative links.
-- **Brands:** Use only the approved documentation assets with [provenance](assets/brand/README.md). Do not redraw marks or treat the proposed code license as a trademark grant.
+- **Brands:** Use only the approved documentation assets with [provenance](assets/brand/README.md). Do not redraw marks or treat the project licence as a trademark grant.
 - **Evidence:** Keep historical validation logs intact and identify the code/environment actually tested.
 - **Security:** Never use customer evidence in examples; write fixtures that exercise refused inputs, scope and approval boundaries.
 
@@ -56,7 +56,7 @@ Run `python scripts/build_assets.py` from the repository root. Generated JSON in
 
 ## Profile personas and THOR skills
 
-- **SOUL.md:** Edit role definitions in `scripts/profile_souls.py`, not the generated files. Each role keeps identity, operating loop, decision standards, deliverable, escalation, boundaries and its shipped skills; `tests/test_thor_skills.py` enforces this contract, including the gated-preview rules.
+- **SOUL.md:** Edit role definitions in `scripts/profile_souls.py`, not the generated files. Each role keeps identity, operating loop, decision standards, deliverable, escalation, boundaries and its shipped skills. For existing L2 installations, see the [migration guide](docs/MIGRATION-L2-SPLIT.md).
 - **THOR analysis suite:** The nine `thor-*` skills are hand-authored under `skills/` with their `references/` files and listed in `HAND_AUTHORED` in `scripts/build_assets.py`. The generator validates but never overwrites them.
 - **Facts:** Ground module, scoring and field guidance in Nextron's public THOR Manual or Log Analysis Manual and link the source. Do not copy private Nextron rules or signature content.
 - **Worked examples:** Keep examples synthetic and keep their numbers covered by tests that run the real tools.
