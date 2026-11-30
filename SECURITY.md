@@ -1,6 +1,10 @@
 # Security model and disclosure
 
-This package is defensive SOC tooling with research-planning scaffolds, not an exploitation framework. It has no target-interaction research tool or production containment/ticket-write connector.
+This package provides defensive SOC tooling. It ships no research-planning tool, research persona, production containment connector or ticket-write connector.
+
+## Reporting a vulnerability
+
+Report suspected vulnerabilities privately to [info@cystrat-services.com](mailto:info@cystrat-services.com). Do not open a public issue. Include the affected version and a brief description; do not attach customer logs, credentials or raw evidence.
 
 ## Deployment review
 
@@ -10,7 +14,6 @@ This package is defensive SOC tooling with research-planning scaffolds, not an e
 | Use a model provider | Permission for minimized tool outputs to enter that provider's context |
 | Execute THOR | Appropriate license, trusted executable, approved target and host-owned human approval |
 | Provision a profile | Correct Hermes root and independently verified account isolation requirements |
-| Enable research planning | Operator opt-in, valid declared scope and restricted lab tools |
 | Design a remote connector | Server-side read-only RBAC, tenant boundaries and negative acceptance tests |
 
 Use the [operator guide](docs/OPERATOR-GUIDE.md) for configuration and the [validation record](docs/VALIDATION.md) for test coverage. The controls below are application boundaries, not a guarantee that the entire Hermes host is sandboxed.
@@ -23,11 +26,11 @@ These are application boundaries, not a sandbox: the Hermes host, an operator-se
 
 THOR CLI help and execution use argv lists, no shell interpolation and a minimal environment. Only a configured executable that reports THOR 10.7 or 11, and a Filescan of an explicitly configured directory, are supported. Paths with THOR syntax that would change the scanned path (`:` after the drive, `,`, `<…>`, `$`, `%`) are refused. No custom extra flags, remote scans, process scans, privilege escalation, `action_command` hooks, downloads or vendor updates are supported.
 
-The host pre-tool policy requests human approval for scan/profile execution. Direct library calls are not a protected authorization boundary. The scope checker validates declared fields, exact targets, UTC-aware validity and allowed activities, but cannot verify a legal authorization document. These limitations are visible in tool output.
+The host pre-tool policy requests human approval for scan/profile execution. Direct library calls are not a protected authorization boundary.
 
 The scan slash command refuses `execute:true` and only previews. The inspected low-level host `ctx.dispatch_tool` path invokes registry handlers directly; unlike the normal agent tool executor, it must not be assumed to run approval hooks. Execution must go through a normal agent tool call. A fully trusted third-party plugin with arbitrary code/registry access remains outside this package's threat boundary.
 
-SOUL and skill instructions are behavioral guidance only. They cannot stop an agent from using unrelated tools outside this package. Deploy research personas in an independently restricted lab environment with a narrow host tool allowlist.
+SOUL and skill instructions are behavioral guidance only. They cannot stop an agent from using unrelated tools outside this package. Restrict the tools available to each profile at the host level.
 
 ## Sensitive data
 
@@ -44,5 +47,3 @@ Audit JSONL records event metadata, not raw tool parameters. It is append-only b
 Malformed/unsupported input refuses assessment instead of silently dropping events. Unknown scores stay unknown. JSON v1, and records whose version label and container disagree, are refused instead of guessed. THOR's own status messages never count as findings. Empty/INFO-only exports never establish a clean host. Timeouts and absent scanner JSON are incomplete runs, even when the process exit is zero.
 
 Execution is bounded by a timeout. The configured THOR binary is trusted operator software; the package does not sandbox it, control vendor-internal network behavior, verify its publisher signature or guarantee cleanup of vendor-spawned descendants. Use OS job/container controls for stronger guarantees.
-
-Report privately to the repository maintainers through an existing agreed channel; do not post customer logs, credentials or exploit details in public issues. No unverified security-contact email is invented here.
