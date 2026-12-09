@@ -1,6 +1,6 @@
 # Security model and disclosure
 
-This package is defensive SOC tooling with research-planning scaffolds, not an exploitation framework. It has no target-interaction research tool or production containment/ticket-write connector.
+This package is defensive SOC tooling with research-planning scaffolds, not an exploitation framework. Its only direct target interaction is the exact-allowlist, host-approved, one-GET IIS exposure check. It has no exploit tool or production containment/ticket-write connector.
 
 ## Deployment review
 
@@ -9,6 +9,7 @@ This package is defensive SOC tooling with research-planning scaffolds, not an e
 | Import customer evidence | Approved narrow roots, safe staging and retention policy |
 | Use a model provider | Permission for minimized tool outputs to enter that provider's context |
 | Execute THOR | Appropriate license, trusted executable, approved target and host-owned human approval |
+| Check an IIS URL | Exact `iis_scan_targets` entry, asset-owner authorization and target-bound host approval |
 | Provision a profile | Correct Hermes root and independently verified account isolation requirements |
 | Enable research planning | Operator opt-in, valid declared scope and restricted lab tools |
 | Design a remote connector | Server-side read-only RBAC, tenant boundaries and negative acceptance tests |
@@ -23,7 +24,7 @@ These are application boundaries, not a sandbox: the Hermes host, an operator-se
 
 THOR CLI help and execution use argv lists, no shell interpolation and a minimal environment. Only a configured executable that reports THOR 10.7 or 11, and a Filescan of an explicitly configured directory, are supported. Paths with THOR syntax that would change the scanned path (`:` after the drive, `,`, `<…>`, `$`, `%`) are refused. No custom extra flags, remote scans, process scans, privilege escalation, `action_command` hooks, downloads or vendor updates are supported.
 
-The host pre-tool policy requests human approval for scan/profile execution. Direct library calls are not a protected authorization boundary. The scope checker validates declared fields, exact targets, UTC-aware validity and allowed activities, but cannot verify a legal authorization document. These limitations are visible in tool output.
+The host pre-tool policy requests human approval for scan/profile execution and every executing IIS target check. Direct library calls are not a protected authorization boundary. `iis_scan_targets` requires exact URLs but cannot verify legal authorization. These limitations are visible in tool output.
 
 The scan slash command refuses `execute:true` and only previews. The inspected low-level host `ctx.dispatch_tool` path invokes registry handlers directly; unlike the normal agent tool executor, it must not be assumed to run approval hooks. Execution must go through a normal agent tool call. A fully trusted third-party plugin with arbitrary code/registry access remains outside this package's threat boundary.
 
@@ -31,7 +32,7 @@ SOUL and skill instructions are behavioral guidance only. They cannot stop an ag
 
 ## Sensitive data
 
-The plugin never reads `.env`, OAuth stores, browser profiles or external CLI tokens. It does not perform outbound HTTP, telemetry or LLM calls. Credentials for future connectors must use Hermes's approved secret scope, never plain configuration values or custom token files.
+The plugin never reads `.env`, OAuth stores, browser profiles or external CLI tokens. It performs no telemetry, update or LLM call. The IIS checker performs one explicitly approved outbound GET and receives only proxy/CA routing variables; response bodies and cookie values are discarded. Credentials for future connectors must use Hermes's approved secret scope, never plain configuration values or custom token files.
 
 Output minimisation removes known credential key patterns, raw match/firstbytes content, opaque hashes in prose, common account-path identifiers, email addresses, SIDs and IP addresses. Typed malware/tool hash fields are retained only outside recognized credential-dump contexts. Host and scan identifiers are HMAC-pseudonymized with a profile-local salt.
 
@@ -44,5 +45,11 @@ Audit JSONL records event metadata, not raw tool parameters. It is append-only b
 Malformed/unsupported input refuses assessment instead of silently dropping events. Unknown scores stay unknown. JSON v1, and records whose version label and container disagree, are refused instead of guessed. THOR's own status messages never count as findings. Empty/INFO-only exports never establish a clean host. Timeouts and absent scanner JSON are incomplete runs, even when the process exit is zero.
 
 Execution is bounded by a timeout. The configured THOR binary is trusted operator software; the package does not sandbox it, control vendor-internal network behavior, verify its publisher signature or guarantee cleanup of vendor-spawned descendants. Use OS job/container controls for stronger guarantees.
+
+The IIS checker cannot safely confirm either vulnerability remotely. A true
+iis2bleed proof exercises an out-of-bounds read that may disclose secrets or
+crash a server; a true NemesIIS proof executes code. The plugin intentionally
+omits both. Confirmation uses the bundled local read-only collector and strict
+patch-evidence assessment.
 
 Report privately to the repository maintainers through an existing agreed channel; do not post customer logs, credentials or exploit details in public issues. No unverified security-contact email is invented here.

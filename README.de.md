@@ -48,13 +48,14 @@ Hermes Agentic SOC übersetzt Cybersicherheitsexpertise in spezialisierte Hermes
 
 | Bereich | Umfang | Einordnung |
 |---|---|---|
-| Hermes-Erweiterung | 8 native Tools, 4 Slash-Kommandos, 1 Approval-Hook | Öffentliche Plugin-Schnittstellen |
+| Hermes-Erweiterung | 9 native Tools, 4 Slash-Kommandos, 1 Approval-Hook | Öffentliche Plugin-Schnittstellen |
 | Evidenzanalyse | THOR JSON v2 (THOR 10.7 mit `--jsonv2`) und v3 (THOR 11) sowie NDJSON, exakte Zählung und konservative Beobachtungsgruppen | Keine Unterstützung für THOR JSON v1, Hash-CSV oder Textlog |
 | Erstbewertung | Deterministische Bewertung, JSON und deutscher Neun-Abschnitte-Bericht | Vorläufige Triage, kein automatischer Kompromittierungsnachweis |
-| Fachwissen | 7 Defense-Profile, 44 Skills | 9 Skills für die THOR-Ergebnisanalyse, 10 Domain-Skills, 25 technologiebezogene Planungsvorlagen |
+| Fachwissen | 7 Defense-Profile, 45 Skills | 9 Skills für die THOR-Ergebnisanalyse, 11 Domain-/CVE-Skills, 25 technologiebezogene Planungsvorlagen |
 | Workflows | 7 deklarative Referenzen | Keine ausführbare Workflow-Engine |
 | Anbindungen | 25 geplante Technologien; CyStrat SOC Suite domänenübergreifend | 0 verifiziert aktive Remote-Connectoren |
 | Lokaler Scan | Wrapper für separat bezogenes THOR | Menschliche Freigabe nötig; echter Herstellerscan hier nicht validiert |
+| IIS Vuln Check | Binäres Ergebnis für NemesIIS/iis2bleed und lokale read-only Bestätigung | Remote unbestätigt; kein Exploit, Over-read oder RCE-Payload |
 
 Die [THOR-Analyse-Suite](docs/THOR-ANALYSIS.md) bündelt neun Skills für die Auswertung von THOR-Ergebnissen: Modul- und Signaturinterpretation, False-Positive-Prüfung, Korrelation und Timeline, Flottenanalyse, sicherer Umgang mit IOCs und die Übernahme von SIEM-Exporten. Die Zählung bleibt bei den deterministischen Tools; die Skills sorgen für die fachlich saubere Bewertung.
 
@@ -97,8 +98,8 @@ Was das Plugin auf der Maschine tut, in den Kategorien, die vor einer Installati
 
 | Verhalten | Was passiert |
 |---|---|
-| **Netzwerk** | Keines. Kein HTTP-Client, kein Abruf, keine Telemetrie, keine Update-Prüfung. Evidenz verlässt die Maschine über dieses Plugin nicht. |
-| **Kommandozeile** | Zwei Subprozesse. `thor_lite_scan` startet die THOR-Binary des Betreibers aus `thor_path` — separat lizenziert, nie gebündelt oder nachgeladen — nachdem ihre Version gelesen und die vollständige CLI-Hilfe (`--fullhelp` bei THOR 10.7, `--help long` bei THOR 11) auf die erforderlichen Flags geprüft wurde. `soc_template_install` ruft nach ausdrücklicher Freigabe lokal `hermes profile create … --no-credentials --no-skills --no-alias` auf. Beide bekommen eine PATH-only-Umgebung (THOR zusätzlich sein eigenes `THOR_LICENSE`, falls gesetzt), erben also keinen Provider-Key und kein Proxy-Secret. |
+| **Netzwerk** | Standardmäßig deaktiviert. Nach exakter Konfiguration in `iis_scan_targets` und Hermes-Freigabe sendet `iis_exposure_check` genau einen normalen GET, bietet HTTP/2 an, folgt keinem Redirect und verwirft den Body. Keine Telemetrie, Updates oder weitere direkte HTTP-Anreicherung. |
+| **Kommandozeile** | Drei begrenzte Subprozesspfade: THOR, lokale Hermes-Profilerstellung und System-`curl` mit festen Argumenten für den IIS-Check. Keine Shell-Strings oder modellgesteuerten Flags; der IIS-Client erhält nur Proxy-/CA-Routingvariablen, keine Provider-Tokens. |
 | **Lesen außerhalb des Plugins** | Evidenzdateien werden nur innerhalb der konfigurierten `evidence_roots` und `scan_roots` gelesen. Pfade außerhalb werden abgewiesen, Symlinks aufgelöst und eingegrenzt, Zugangsdateien (`.env`, `auth.json`, Schlüsselmaterial) namentlich verweigert. |
 | **Schreiben** | Fälle, Berichte, Inventare und ein JSONL-Audit landen unter `plugin_data_dir("agentic-soc")` mit Modus `0700`. In die untersuchte Evidenz wird nichts geschrieben. |
 | **Zugangsdaten** | Werden nicht gelesen, gespeichert oder weitergereicht. Das Plugin deklariert kein `requires_env` und berührt keinen Secret-Store. |

@@ -9,6 +9,24 @@ and the released commit is the one pinned in the catalog entry.
 
 ## [Unreleased]
 
+### Added
+- `iis_exposure_check`: an exact-allowlist, host-approved, one-request exposure
+  check for NemesIIS (`CVE-2026-142748`) and iis2bleed
+  (`CVE-2026-145705`). It returns binary verdicts without exploit, range,
+  memory-disclosure or RCE payloads.
+- `iis_patch_evidence_assess` and the bundled read-only Windows PowerShell
+  collector confirm the two binary verdicts from local Windows,
+  `System.Web.dll`, IIS/ASP.NET, transport and restart state.
+- `iis-vulnerability-check` skill and vulnerability-manager profile workflow,
+  including the machine-readable `confirmed` distinction between remote
+  exposure and local patch evidence.
+
+### Security
+- IIS target interaction is disabled until an operator configures exact URLs.
+  Every executing call requires a target-bound Hermes approval. Redirects,
+  query strings, credentials, wildcards, custom headers and extra flags are
+  refused.
+
 ## [0.2.7] — 2026-11-23
 
 ### Fixed

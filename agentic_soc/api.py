@@ -39,6 +39,11 @@ TOOLS = [
                    "host": {"type": "string"}, "timestamp": {"type": "string"},
                    "evidence": {"type": "array", "items": {"type": "string"}}, "asset_criticality": {"type": "string"}},
                   "required": ["title"], "additionalProperties": False}}, ("alert",)),
+    schema("iis_exposure_check", "Send one non-exploitative GET to one exact operator-allowlisted IIS URL and return binary NemesIIS/iis2bleed exposure verdicts. Execution requires host approval.", {
+        "target": {"type": "string", "minLength": 8},
+        "execute": {"type": "boolean", "default": False}}, ("target",)),
+    schema("iis_patch_evidence_assess", "Recompute confirmed binary NemesIIS/iis2bleed verdicts from the bundled read-only Windows collector JSON in an allowed evidence root.", {
+        "path": {"type": "string", "minLength": 1}}, ("path",)),
 ]
 BY_NAME = {s["name"]: s for s in TOOLS}
 
@@ -74,7 +79,7 @@ def policy(tool_name: str, args: dict, **kwargs):
         return None
     try:
         validate(args, BY_NAME[tool_name]["parameters"])
-        if tool_name in {"thor_lite_scan", "soc_template_install"} and args.get("execute") is True:
+        if tool_name in {"thor_lite_scan", "soc_template_install", "iis_exposure_check"} and args.get("execute") is True:
             payload = canonical(args)
             fingerprint = hashlib.sha256((tool_name + payload).encode()).hexdigest()
             return {"action": "approve",

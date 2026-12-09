@@ -18,7 +18,7 @@ Submission is a PR adding one file, `plugin-catalog/agentic-soc.yaml`, to `NousR
 |---|---|---|---|
 | 1 | Human-merged PR | — | Submission path documented here |
 | 2 | Exact 40-char SHA pin | Ready, pin chosen at release | `git rev-parse <tag>`; entry field `sha` |
-| 3 | No self-updating code | Compliant: no updater, no network fetch, no telemetry | `SECURITY.md`; no `urllib`/`requests` in `agentic_soc/` |
+| 3 | No self-updating code | Compliant: no updater or telemetry; the only direct HTTP path is the fixed-argv, exact-target IIS check | `SECURITY.md`; `agentic_soc/tools/iis_exposure.py` |
 | 4 | SHA bumps as new PRs | Process documented | `docs/SKILL-UPDATE-WORKFLOW.md` §6 |
 | 5 | Owner/major-contributor submission | Compliant: CyStrat Services GmbH is the repository owner | `plugin.yaml` → `author`, `homepage` |
 | 6 | Declared capabilities match registration | Compliant: `provides_tools` (7), `provides_hooks` (1) match `register()`; `capabilities: []` because no privileged host surface is requested | `hermes plugins validate .` → "declared hooks — matches registrations"; `tests/test_core.py::test_manifest_matches_actual_registration` |
@@ -37,7 +37,7 @@ Submission is a PR adding one file, `plugin-catalog/agentic-soc.yaml`, to `NousR
 
 ## What a reviewer will read
 
-- **Manifest:** `plugin.yaml` — 7 tools, 1 hook, four config keys, no `requires_env`.
+- **Manifest:** `plugin.yaml` — 9 tools, 1 hook, six config keys, no `requires_env`.
 - **Entry point:** `__init__.py` → `register(ctx)`, tools registered from `agentic_soc/api.py`.
 - **Boundaries:** `agentic_soc/security.py` (allowed roots, credential-file refusal, symlink containment), `agentic_soc/runtime.py` (audit, fail-closed).
 - **Tests:** 184 passing locally on Python 3.14.9 (`python -m pytest -q`).
@@ -46,7 +46,7 @@ Submission is a PR adding one file, `plugin-catalog/agentic-soc.yaml`, to `NousR
 ## Evidence a reviewer can reproduce
 
 ```bash
-hermes plugins doctor . --ci          # 7 tools, 1 hook
+hermes plugins doctor . --ci          # 9 tools, 1 hook
 hermes plugins validate .             # manifest, capabilities, scan, no core override
 python -m pytest -q                   # 184 passed
 python scripts/check_docs.py          # documentation links

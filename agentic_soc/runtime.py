@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .audit import Audit
 from .security import BoundaryError, Redactor, contained, private_directory
-from .tools import templates, thor, triage, capabilities
+from .tools import templates, thor, triage, capabilities, iis_exposure
 from .scoring.thor_first_assessment import assess, markdown
 
 _SALT_LOCK = threading.Lock()
@@ -145,6 +145,16 @@ class Runtime:
             return result
         if name == "soc_alert_triage":
             return triage.triage(p["alert"], self.redactor())
+        if name == "iis_exposure_check":
+            return iis_exposure.check(
+                p["target"],
+                self.get_config("iis_scan_targets", []),
+                self.get_config("iis_scan_timeout", 15),
+                p.get("execute", False),
+            )
+        if name == "iis_patch_evidence_assess":
+            raw = thor.read_stable_evidence(self.evidence(p["path"]))
+            return iis_exposure.assess_local_evidence(raw)
         raise BoundaryError("Unknown tool.")
 
     @staticmethod

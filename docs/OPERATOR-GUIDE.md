@@ -112,6 +112,20 @@ Offensive research is not part of this version. There is no research profile, no
 
 ## Tools and profiles
 
+### IIS exposure and read-only confirmation
+
+The `vulnerability-manager` profile may use `iis_exposure_check` only for exact
+URLs configured in `iis_scan_targets`. The tool previews with `execute:false`;
+`execute:true` must travel through the normal Hermes approval pipeline. It sends
+one normal GET with fixed curl arguments, follows no redirect and retains no
+body or cookie value. Configure `iis_scan_timeout` between 2 and 60 seconds.
+
+Remote output is binary but carries `confirmed:false`. For a confirmed result,
+run the bundled `Get-IISDecember2026Evidence.ps1` locally on the origin, place
+its JSON under `evidence_roots`, then call `iis_patch_evidence_assess`. The
+assessor recomputes the verdict from raw patch/configuration data. Full setup,
+states and limitations: [IIS vulnerability check](IIS-VULNERABILITY-CHECK.md).
+
 | Tool | Purpose |
 |---|---|
 | `soc_template_list` | List all seven role templates, status and workflow |
@@ -196,12 +210,12 @@ Elastic's Nextron integration is a separate THOR Cloud API ingestion path suppor
 
 ## Security disclosure
 
-- **Network:** No direct network calls, telemetry, self-updater or hidden LLM calls. Profile CLI operations may perform Hermes-owned initialization; independently enabled MCP servers are outside this package.
+- **Network:** No telemetry, self-updater, hidden LLM call or general enrichment. The only direct HTTP path is one approved GET to an exact `iis_scan_targets` URL; profile CLI operations and independently enabled MCP servers remain outside this path.
 - **File reads:** Explicit input evidence under operator-approved roots; symlink escapes and common credential files/stores are refused. Evidence limit 50 MiB / 100,000 events. Local THOR reads the explicitly authorized Filescan target.
-- **Subprocesses:** Configured executable `--version` and full CLI help, then optionally its fixed-argv scan; `hermes profile create/show` for approved profile creation. No shell command strings, sudo or inherited provider tokens.
+- **Subprocesses:** Configured executable `--version` and full CLI help, then optionally its fixed-argv scan; `hermes profile create/show` for approved profile creation; system curl with fixed argv for an approved IIS target. No shell command strings, sudo or inherited provider tokens. Curl receives only proxy/CA routing variables.
 - **State:** Normalized events, case reports, scanner output, a pseudonym salt and metadata-only audit JSONL under profile-scoped `plugin_data_dir("agentic-soc")`. No stored external credentials.
 - **Privacy:** Structured data minimisation and HMAC host pseudonyms are best effort, not guaranteed anonymisation or automatic GDPR compliance. Review all outputs and raw scan data before sharing. Directory permissions depend on the host OS and filesystem.
-- **Approvals:** Host-owned approval for execution/profile creation. No write-capable remote connectors or external ticket writer. Do not bypass host guards using direct Python calls.
+- **Approvals:** Host-owned approval for execution/profile creation and each exact IIS target call. No write-capable remote connectors or external ticket writer. Do not bypass host guards using direct Python calls.
 - **Audit:** Started/completed/rejected metadata, generated IDs and error classes only; raw arguments and evidence are not logged. Local JSONL is not tamper-proof or a legal chain-of-custody system.
 
 See the [security model](../SECURITY.md), [architecture](ARCHITECTURE.md) and [open work](../TODO.md).

@@ -17,6 +17,8 @@ provides_tools:
   - thor_parse
   - thor_first_assessment
   - soc_alert_triage
+  - iis_exposure_check
+  - iis_patch_evidence_assess
 provides_hooks:
   - pre_tool_call
 config_schema:
@@ -36,3 +38,11 @@ config_schema:
     type: int
     default: 900
     description: Maximum local scan runtime in seconds, clamped to 10–3600.
+  iis_scan_targets:
+    type: list
+    default: []
+    description: Exact HTTP(S) URLs approved for the IIS exposure check. Empty disables target interaction; wildcards are not supported.
+  iis_scan_timeout:
+    type: int
+    default: 15
+    description: Per-target IIS exposure-check timeout in seconds, clamped to 2–60.

@@ -15,6 +15,8 @@ The native entrypoint is `plugin.yaml` plus `register(ctx)` in `__init__.py`. Th
 | `thor_parse` | Import allowed local structured evidence and count/group observations | Supported JSON v2 and v3 only; strict limits and input checks |
 | `thor_first_assessment` | Produce deterministic case JSON and a nine-section German report | Provisional first assessment, not forensic certainty |
 | `soc_alert_triage` | Triage supplied alert evidence | No remote enrichment |
+| `iis_exposure_check` | Binary remote exposure verdict for CVE-2026-142748 and CVE-2026-145705 | Exact configured URL, one GET, fixed arguments and host approval; result is unconfirmed |
+| `iis_patch_evidence_assess` | Confirm both IIS vulnerability verdicts from bundled collector JSON | Local allowed-root evidence; recomputes rather than trusting a supplied verdict |
 
 The single `pre_tool_call` hook requests host-owned approval for sensitive execution. An argument supplied by a model cannot authorize itself, and direct library calls are not a protected execution boundary.
 
@@ -39,13 +41,13 @@ The single `pre_tool_call` hook requests host-owned approval for sensitive execu
 | `threat-hunter` | Hypothesis-led investigation | Defense profile |
 | `dfir-compromise-assessment` | Evidence-led compromise assessment | Defense profile |
 | `detection-engineer` | Detection logic and validation guidance | Defense profile |
-| `vulnerability-manager` | Vulnerability context and prioritization | Defense profile |
+| `vulnerability-manager` | Vulnerability context, bounded IIS checking and prioritization | Defense profile |
 
 Profiles and skills guide behavior; they are not a sandbox for unrelated host tools. See the [research preview](PLANNED-OFFENSIVE-RESEARCH.md) and [security model](../SECURITY.md) before provisioning a research persona.
 
 ## Skills, workflows and integrations
 
-- **44 skills:** Nine THOR analysis skills (see [THOR analysis suite](THOR-ANALYSIS.md)), ten domain/workflow skills and 25 technology-specific scaffolds. Skill availability is not proof of a live integration.
+- **45 skills:** Nine THOR analysis skills (see [THOR analysis suite](THOR-ANALYSIS.md)), eleven domain/CVE workflow skills and 25 technology-specific scaffolds. Skill availability is not proof of a live integration.
 - **7 workflow references:** Declarative YAML guidance, not an executable orchestration engine.
 - **25 technology entries:** Each has a planning skill and inactive MCP descriptor. The verified live remote connector count is zero.
 - **CyStrat SOC Suite:** Dedicated skill, inactive descriptor and proposed read-only contract; no invented live endpoint.

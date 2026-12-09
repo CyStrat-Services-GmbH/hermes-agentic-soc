@@ -42,6 +42,11 @@ HAND_AUTHORED = {
     "thor-siem-export-intake": [],
 }
 
+# Hand-authored product/CVE skills that are not part of the THOR suite.
+SPECIALIZED_HAND_AUTHORED = {
+    "iis-vulnerability-check": ["references/verdict-contract.md", "references/sources.md"],
+}
+
 SKILLS = {
     # Shared, product-neutral method library. Every SOC role may load these; none of them
     # is a role's leading procedure. Keep them free of vendor syntax and customer specifics.
@@ -159,7 +164,7 @@ Do not copy Nextron private rules or signature packs. Review licenses of externa
 
 Require human approval for every production change. There are no containment or ticket-write connectors here."""),
     "vulnerability-management": (
-        "Prioritize supplied vulnerability evidence and prepare verifiable remediation plans. Use for vulnerability review and ranking, not active scanning, exploitation or patching.",
+        "Prioritize vulnerability evidence and prepare verifiable remediation plans. Use for review, the bounded IIS exposure check, and ranking; not general scanning, exploitation or patching.",
         """1. Record asset, owner, scanner provenance, scan timestamp and the detection method used.
 2. Collect version and configuration evidence separately from the finding text.
 3. Distinguish three states: version match, verified reachable exposure, and observed exploitation. State which one you have.
@@ -169,7 +174,7 @@ Require human approval for every production change. There are no containment or 
 7. Record unknowns, the data that would resolve them, and every approval the plan needs.
 8. Escalate signs of exploitation to incident analysis instead of folding them into the remediation plan.
 
-Do not exploit, patch, rescan or close tickets automatically."""),
+The only active network check supplied by this plugin is `iis_exposure_check`: one ordinary GET to an exact operator-allowlisted URL after host approval. Use `iis_patch_evidence_assess` with the bundled read-only local collector to confirm patch state. Do not generalize this exception into port scanning, exploit probes, patching or ticket closure."""),
 }
 
 TECHS = [
@@ -222,7 +227,8 @@ Run its validator only where operator-approved code execution exists.
 
 def check_hand_authored():
     """Fail closed if a hand-authored skill or one of its references is missing or misnamed."""
-    for name, references in HAND_AUTHORED.items():
+    hand_authored = {**HAND_AUTHORED, **SPECIALIZED_HAND_AUTHORED}
+    for name, references in hand_authored.items():
         skill = ROOT / "skills" / name / "SKILL.md"
         if not skill.is_file():
             raise SystemExit(f"Hand-authored skill missing: {skill}")
@@ -232,7 +238,7 @@ def check_hand_authored():
         for ref in references:
             if not (skill.parent / ref).is_file() or ref not in skill.read_text(encoding="utf-8"):
                 raise SystemExit(f"{name}: reference {ref} missing or not linked from SKILL.md")
-    overlap = set(HAND_AUTHORED) & set(SKILLS)
+    overlap = set(hand_authored) & set(SKILLS)
     if overlap:
         raise SystemExit(f"Skills defined twice: {sorted(overlap)}")
 
@@ -361,7 +367,14 @@ Example: supplied case export -> source-labelled evidence inventory -> analyst a
         base = f"templates/profiles/{name}"
         write(f"{base}/SOUL.md", soul)
         write(f"{base}/skills.txt", "\n".join("agentic-soc:" + x for x in skills) + "\n")
-        write(f"{base}/config.example.yaml", "# Review and merge manually; do not copy credentials between profiles.\nmcp_servers: {}\n")
+        config = "# Review and merge manually; do not copy credentials between profiles.\nmcp_servers: {}\n"
+        if name == "vulnerability-manager":
+            config += ("# Exact URLs only. Empty keeps IIS target interaction disabled.\n"
+                       "iis_scan_targets: []\n"
+                       "iis_scan_timeout: 15\n"
+                       "# Add the directory receiving local collector JSON when confirmation is required.\n"
+                       "evidence_roots: []\n")
+        write(f"{base}/config.example.yaml", config)
         js(f"{base}/mcp.example.json", {"mcpServers": {}})
         contribution = ("\n\n## Planned contribution\n\nexploit labs is a confirmed supporter and cooperation partner; the offensive-research part is planned for a later release. Nothing of it exists in this version: no profile, skill, workflow, tool or switch. No endorsement beyond the project sponsor's description, company legal form, delivered code authorship or license grant is inferred.\n"
                         if status == "scaffold" else "")
@@ -400,6 +413,10 @@ Example: supplied case export -> source-labelled evidence inventory -> analyst a
             {"id": "review", "type": "human", "require": "rule review and deployment decision"}],
         "vulnerability-management": [
             {"id": "evidence", "type": "human", "require": "finding, provenance, scan date, asset owner"},
+            {"id": "iis_remote_exposure", "tool": "iis_exposure_check", "optional": True,
+             "approval": "host", "on_error": "stop", "result": "binary_unconfirmed"},
+            {"id": "iis_local_confirmation", "tool": "iis_patch_evidence_assess", "optional": True,
+             "on_error": "stop", "result": "binary_confirmed_when_evidence_complete"},
             {"id": "exposure", "type": "skill", "skill": "agentic-soc:vulnerability-management",
              "states": ["version_match", "verified_exposure", "observed_exploitation"]},
             {"id": "rank", "type": "draft_only", "factors": ["impact", "reachability", "criticality", "mitigations", "exploitation"]},
@@ -447,7 +464,8 @@ Example: supplied case export -> source-labelled evidence inventory -> analyst a
                        "status": {"enum": ["mvp"]},
                        "description": {"type": "string"}, "workflow": {"type": "string"}},
         "additionalProperties": False})
-    print(f"Generated {len(PROFILES)} profiles, {len(SKILLS) + len(TECHS)} generated + {len(HAND_AUTHORED)} hand-authored skills, {len(TECHS)} technology scaffolds, {len(workflows)} workflows and 3 schemas.")
+    hand_authored_count = len(HAND_AUTHORED) + len(SPECIALIZED_HAND_AUTHORED)
+    print(f"Generated {len(PROFILES)} profiles, {len(SKILLS) + len(TECHS)} generated + {hand_authored_count} hand-authored skills, {len(TECHS)} technology scaffolds, {len(workflows)} workflows and 4 schemas.")
 
 
 if __name__ == "__main__":

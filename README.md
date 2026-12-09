@@ -67,22 +67,23 @@ The goal is not to replace your security stack. It is to give Hermes a disciplin
 
 - **Evidence before conclusions:** Exact event inventories, conservative same-artifact grouping and traceable first assessments instead of model-invented incident narratives.
 - **Specialists for the task:** Seven defense personas cover L1 triage, independent L2 analysis, incident handling, hunting, DFIR, detection engineering and vulnerability management. Analysis and response are separate roles.
-- **Reusable operational knowledge:** 44 shipped skills: a nine-skill [THOR analysis suite](docs/THOR-ANALYSIS.md), ten domain/workflow skills and 25 technology-specific planning scaffolds.
+- **Reusable operational knowledge:** 45 shipped skills: a nine-skill [THOR analysis suite](docs/THOR-ANALYSIS.md), eleven domain/CVE workflow skills and 25 technology-specific planning scaffolds.
 - **Control by design:** Local evidence boundaries, metadata-only audit records and Hermes-owned approval for sensitive execution. No plugin telemetry, self-updater or hidden LLM calls.
 
 The assessment engine is deterministic. Hermes may use its configured model to interpret tool output, but the plugin does not call a model to calculate severity.
 
 ## What you can use today
 
-| Area | Delivered in v0.2.4 | Boundary |
+| Area | Delivered | Boundary |
 |---|---|---|
-| Native Hermes plugin | 7 tools, 4 slash commands, 1 approval-policy hook | Public plugin APIs; no monkey-patching |
+| Native Hermes plugin | 9 tools, 4 slash commands, 1 approval-policy hook | Public plugin APIs; no monkey-patching |
 | Evidence analysis | THOR JSON v2 (THOR 10.7 `--jsonv2`) and v3 (THOR 11), arrays, event wrappers and NDJSON | No THOR JSON v1, hash-CSV or text-log support |
 | First assessment | Exact counts, observation groups, German case JSON/Markdown | Provisional triage, not proof of compromise |
 | THOR analysis suite | 9 skills: module and signature interpretation, false-positive review, correlation and timeline, fleet triage, safe IOC handling, SIEM-export intake | Analyst guidance on top of the deterministic tools; [details](docs/THOR-ANALYSIS.md) |
 | Local THOR launcher | Fixed-argument Filescan preparation and execution for THOR and THOR Lite 10.7 and 11 | External licensed binary and human approval required; real scans validated with THOR Lite 10.7.32 and 11.0.0-rc.3 on macOS only |
-| Specialist profiles | 6 defense profiles | Offensive/research roles are planned for a later release and not shipped |
-| Workflow references | 4 declarative workflow definitions | Not an executable workflow engine |
+| IIS vulnerability check | Binary NemesIIS/iis2bleed exposure verdict plus local read-only confirmation | Remote verdict is unconfirmed; no exploit, range over-read or RCE payload |
+| Specialist profiles | 7 defense profiles | Offensive/research roles are planned for a later release and not shipped |
+| Workflow references | 7 declarative workflow definitions | Not an executable workflow engine |
 | Technology coverage | 25 skills and inactive MCP descriptors | **0 verified live remote connectors** |
 
 The [validation record](docs/VALIDATION.md) distinguishes executed tests from untested scenarios. The [operator guide](docs/OPERATOR-GUIDE.md) documents the detailed approval, privacy and host-isolation limitations.
@@ -97,7 +98,7 @@ cd hermes-agentic-soc
 python -m agentic_soc demo --output /tmp/hermes-agentic-soc-demo
 ```
 
-The repository is private, so cloning requires authorized GitHub access. The fixture contains no malware and produces exactly **4 source events → 3 observation groups**, not three proven incidents.
+The repository is public under Apache-2.0. The fixture contains no malware and produces exactly **4 source events → 3 observation groups**, not three proven incidents.
 
 Inspect the delivered scope without contacting a vendor:
 
@@ -156,7 +157,7 @@ Company links lead to the respective official websites. The Hermes resource docu
 
 - **No bundled scanner:** No THOR binary, signatures, Nextron rules or license files are included or automatically downloaded. Obtain THOR separately through [Nextron](https://www.nextron-systems.com/thor-lite/) and verify the license for your engagement.
 - **Approval belongs to Hermes:** Sensitive execution uses the host approval pipeline. `/thor-scan` is preview-only, and an `execute:true` argument is not approval.
-- **Read-only integration intent:** No remote connector is active. The planned layer requires server-enforced least privilege; a prompt or MCP trust label is not an authorization control.
+- **Read-only integration intent:** No remote connector is active. The bounded IIS check sends one approved GET; planned connectors still require server-enforced least privilege.
 - **Privacy has limits:** Output is minimized and identifiers are pseudonymized, not guaranteed anonymous. Tool output can enter the configured Hermes model's context.
 - **Audit is local:** Metadata is recorded under `plugin_data_dir("agentic-soc")`. Local JSONL is not tamper-proof or a chain-of-custody certificate.
 
@@ -168,8 +169,8 @@ What the plugin does on the machine, in the categories a reviewer checks before 
 
 | Behaviour | What happens |
 |---|---|
-| **Network** | None. No HTTP client, no fetch, no telemetry, no update check. Evidence never leaves the machine through this plugin. |
-| **Commands** | Two subprocesses. `thor_lite_scan` runs the operator's own THOR executable at `thor_path` — separately licensed, never bundled or downloaded — after reading its version and verifying that its full CLI help (`--fullhelp` on THOR 10.7, `--help long` on THOR 11) lists the required flags. `soc_template_install` runs the local `hermes profile create … --no-credentials --no-skills --no-alias` after explicit approval. Both receive a PATH-only environment (THOR additionally its own `THOR_LICENSE`, if set), so no provider key or proxy secret is inherited. |
+| **Network** | Disabled by default. After exact `iis_scan_targets` configuration and Hermes approval, `iis_exposure_check` sends one ordinary GET to that URL, offers HTTP/2, follows no redirect and discards the body. No telemetry, updater, enrichment or other direct HTTP call exists. |
+| **Commands** | Three bounded subprocess paths. `thor_lite_scan` runs the operator's THOR executable; `soc_template_install` runs local Hermes profile creation; `iis_exposure_check` runs the system `curl` with fixed arguments after verifying HTTP/2 support. No shell command string or model-supplied flag is used. The IIS client receives only proxy/CA routing variables, not provider tokens. |
 | **Reads outside the plugin** | Evidence files are read only inside the operator-configured `evidence_roots` and `scan_roots`. A path outside them is refused; symlinks are resolved and contained; credential files (`.env`, `auth.json`, key material) are refused by name. |
 | **Writes** | Cases, reports, inventories and a JSONL audit trail go under `plugin_data_dir("agentic-soc")` with mode `0700`. Nothing is written into the scanned evidence. |
 | **Credentials** | None read, stored or forwarded. The plugin declares no `requires_env` and touches no secret store. |
@@ -182,6 +183,7 @@ What the plugin does on the machine, in the categories a reviewer checks before 
 |---|---|
 | Run a safe demo or install the plugin | [Getting started](docs/GETTING-STARTED.md) |
 | Configure evidence roots, scanning and specialist profiles | [Operator guide](docs/OPERATOR-GUIDE.md) |
+| Check NemesIIS or iis2bleed | [IIS vulnerability check](docs/IIS-VULNERABILITY-CHECK.md) |
 | Analyse THOR results like a compromise-assessment team | [THOR analysis suite](docs/THOR-ANALYSIS.md) |
 | Understand components and trust boundaries | [Architecture](docs/ARCHITECTURE.md) |
 | See tools, commands and specialist roles | [Capability reference](docs/CAPABILITIES.md) |

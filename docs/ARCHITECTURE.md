@@ -2,7 +2,7 @@
 
 # Architecture
 
-The native Hermes entrypoint registers eight tools, one `pre_tool_call` hook, four slash commands and the shipped namespaced skills. It performs no network or data-directory I/O at registration. It uses only documented `ctx` operations and the public `plugins.plugin_storage.plugin_data_dir` helper ([Hermes plugin API](https://hermes-agent.nousresearch.com/docs/developer-guide/plugins)).
+The native Hermes entrypoint registers nine tools, one `pre_tool_call` hook, four slash commands and the shipped namespaced skills. It performs no network or data-directory I/O at registration. It uses only documented `ctx` operations and the public `plugins.plugin_storage.plugin_data_dir` helper ([Hermes plugin API](https://hermes-agent.nousresearch.com/docs/developer-guide/plugins)).
 
 ## Data flow
 
@@ -15,8 +15,12 @@ flowchart TD
     D --> E
     E --> F["Allowed-root evidence import"]
     E --> G["Fixed-argv local THOR Filescan"]
+    E --> N["Exact-allowlist one-GET IIS exposure check"]
+    E --> O["Local IIS patch-evidence assessor"]
     F --> H["Strict JSON v2/v3 or NDJSON adapter"]
     G --> H
+    N --> J
+    O --> J
     H --> I["Exact event inventory and observation groups"]
     I --> J["Deterministic conservative policy"]
     J --> K["Private normalized.json, case.json and report.md"]
@@ -42,6 +46,8 @@ No LLM decides severity. No external connector is active by default. Workflow YA
 | Hermes → plugin | Public registration API, strict schema and host approval | Fully trusted plugins and direct library calls are outside the approval boundary |
 | Filesystem → evidence engine | Canonical allowed roots, credential-file refusal and bounded imports | Not an OS sandbox or a complete acquisition/custody system |
 | Plugin → THOR | Operator-selected executable, fixed argv, minimal environment and timeout | No vendor-binary sandbox or real licensed scan validation in this build |
+| Plugin → authorized IIS URL | Exact configured URL, target-bound approval, fixed curl argv, no redirects/ranges/body retention | Remote result cannot prove patch state; proxy can hide origin |
+| Local collector evidence → assessor | Strict schema, allowed root, recomputed version/build verdict | Collector runs separately on Windows; no compromise assessment |
 | Reports → model context | Minimized preview and private output paths | Hermes may send tool output to its configured provider |
 | Future remote integrations | Proposed server-side read-only RBAC and tenant isolation | No verified live remote connector exists yet |
 
@@ -52,6 +58,7 @@ Read [SECURITY.md](../SECURITY.md) for the full threat boundary and the [operato
 - **api:** Strict finite tool schema subset and host approval directive, with no model-controlled shell flags.
 - **security:** Canonical path containment, best-effort minimisation and structural authorization-scope checks.
 - **tools/thor:** Strict structured import of JSON v2 and v3, explicit version rejection, exact counts and verified local Filescan invocation for THOR 10.7 and 11.
+- **tools/iis_exposure:** Exact-target remote exposure fingerprinting and deterministic local patch/configuration confirmation for the two supported IIS CVEs.
 - **scoring:** Conservative provisional policy, evidence limits and case rendering.
 - **runtime:** Operator configuration, private staged report publication, lazy salt and lifecycle audit with explicit post-operation audit-failure semantics.
 - **tools/capabilities:** Offline inventory separating implemented functions, planned technology coverage and unverified configuration presence.
