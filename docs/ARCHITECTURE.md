@@ -44,8 +44,15 @@ No LLM decides severity. No external connector is active by default. Workflow YA
 | Plugin → THOR | Operator-selected executable, fixed argv, minimal environment and timeout | No vendor-binary sandbox or real licensed scan validation in this build |
 | Reports → model context | Minimized preview and private output paths | Hermes may send tool output to its configured provider |
 | Future remote integrations | Proposed server-side read-only RBAC and tenant isolation | No verified live remote connector exists yet |
+| Exposure check → target | Authorization gate (exact targets, UTC window, allowed checks, `authorization_ref`), host approval per target and check, egress allowlist and budgets | Role contract only; no target-contact tool ships in this build and enforcement stays with host and network controls |
 
 Read [SECURITY.md](../SECURITY.md) for the full threat boundary and the [operator guide](OPERATOR-GUIDE.md) for deployment controls.
+
+## Role contract: exposure-manager and detection authoring
+
+`exposure-manager` is the first role in the **target contact** capability class (Zielkontakt): it verifies a concrete check order (`Prüfauftrag`) against the named target, while `vulnerability-manager` prioritises supplied evidence and plans remediation. Its verdicts are `affected`, `potentially_affected`, `not_affected`, `inconclusive` and `not_assessed`, with `not_affected` allowed only with an evidence path; the states `version_match`, `verified_exposure` and `observed_exploitation` are inherited from [the vulnerability-management workflow](../templates/workflows/vulnerability-management.yaml) step `exposure`. Every check passes the authorization gate, host approval per target and check, the egress allowlist and budgets, and treats response data as untrusted data; the gate rules are specified in the [security guide](SECURITY.md).
+
+`detection-engineer` ships as profile `detection-engineer` with the title SOC Detection Engineer and covers detection authoring in SIGMA, YARA, Splunk SPL, KQL/JQL and EQL.
 
 ## Module ownership
 
